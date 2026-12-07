@@ -61,6 +61,9 @@ public class UserType implements Serializable{
 	@Column(name="STATUS")
 	private Boolean status;
 	
+	@Column(name="CODE", nullable=false, unique=true)
+    private String code;
+	
 	// @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	// @JoinColumn(name = "USERTYPEID")
 	// private Collection<User> users;
