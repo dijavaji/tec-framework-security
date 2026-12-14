@@ -10,9 +10,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ec.com.technoloqie.fwk.security.api.commons.util.JwtTokenUtils;
 import ec.com.technoloqie.fwk.security.api.dto.AuthCredential;
 import ec.com.technoloqie.fwk.security.api.entity.UserDetailsImpl;
+import ec.com.technoloqie.fwk.security.api.service.impl.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilter{
+	
+	private JwtService jwtTokenUtils;
 	
 	@SuppressWarnings("static-access")
 	@Override
@@ -48,7 +50,7 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
 			Authentication authResult) throws IOException, ServletException {
 		
 		UserDetailsImpl userDetails = (UserDetailsImpl) authResult.getPrincipal();
-		String token = JwtTokenUtils.createToken(userDetails.getUsername(), userDetails.getEmail(), userDetails.getUserType().getId());
+		String token = this.jwtTokenUtils.createToken(userDetails.getUsername(), userDetails.getEmail(), userDetails.getUserType().getId());
 		log.info("generado successfulAuthentication {}",token);
 		response.addHeader("Authorization", "Bearer " + token);
 		
