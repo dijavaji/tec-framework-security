@@ -21,4 +21,5 @@ public interface IUserService {
 	UserDto getUserByUsernameOrEmail(String username, String email) throws AuthWSException;
 	
 	UserDto updateUser(UserUpdateDto user, String username) throws FwkSecurityException;
+	UserDto getUserById(String authHeader) throws AuthWSException;
 }

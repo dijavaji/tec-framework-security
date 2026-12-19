@@ -15,8 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ec.com.technoloqie.fwk.security.api.commons.exception.AuthWSException;
 import ec.com.technoloqie.fwk.security.api.commons.exception.FwkSecurityException;
-import ec.com.technoloqie.fwk.security.api.commons.util.JwtTokenUtils;
-import ec.com.technoloqie.fwk.security.api.commons.util.JwtTokenUtils.TokenSubject;
 import ec.com.technoloqie.fwk.security.api.dto.AuthCredential;
 import ec.com.technoloqie.fwk.security.api.dto.JWTAuthResponse;
 import ec.com.technoloqie.fwk.security.api.dto.SignUpDto;
@@ -32,6 +30,7 @@ import ec.com.technoloqie.fwk.security.api.repository.IPersonRepository;
 import ec.com.technoloqie.fwk.security.api.repository.IUserRepository;
 import ec.com.technoloqie.fwk.security.api.repository.IUserTypeRepository;
 import ec.com.technoloqie.fwk.security.api.service.IUserService;
+import ec.com.technoloqie.fwk.security.api.service.impl.JwtService.TokenSubject;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -43,11 +42,11 @@ public class UserServiceImpl implements IUserService{
 	private IUserTypeRepository userTypeRepo;
     private PasswordEncoder passwordEncoder;
 	//private AuthenticationManager authenticationManager;
-	private JwtTokenUtils jwtTokenUtils;
+    private JwtService jwtTokenUtils;
     private CustomUserDetailsServiceImpl userDetailsService;
 	
 	public UserServiceImpl(IUserRepository userRepository, IPersonRepository personRepo, IUserTypeRepository userTypeRepo,
-			PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtTokenUtils jwtTokenUtils,
+			PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtTokenUtils,
 			CustomUserDetailsServiceImpl userDetailsService) {
 		this.userRepository = userRepository;
 		this.personRepo = personRepo;
@@ -152,6 +151,27 @@ public class UserServiceImpl implements IUserService{
 		userFound.setModifiedDate(new Date());
 		User updateUser = this.userRepository.save(userFound);
 		return UserMapper.mapToUserDto(updateUser);
+	}
+
+
+	@Override
+	public UserDto getUserById(String authHeader) throws AuthWSException {
+		
+		try {
+		
+			String token = authHeader.substring(7);
+			int userId = Integer.parseInt(jwtTokenUtils.getUid(token));
+			//log.info("busqueda de usuario {} consulta {}",jwtTokenUtils.getUid(token), userId);
+			Long businessId = this.jwtTokenUtils.getBusinessId(token);
+			
+			User user = userRepository.findByIdAndBusinessId(userId, businessId)
+			        .orElseThrow(() -> new AuthWSException(" Usuario incorrecto: "+ userId));	//Usuario no registrado
+					return UserMapper.mapToUserDto(user);
+		}catch(Exception e) {
+			log.error("Error al momento de consultar ", e);
+			throw new AuthWSException("Error al momento de consultar",e);
+		}
+				
 	}
 
 	
