@@ -19,7 +19,7 @@ public class UserDetailsImpl implements UserDetails{
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		Set<GrantedAuthority> authorities  = new HashSet<GrantedAuthority>();
-		authorities.add(new SimpleGrantedAuthority(user.getUserType().getName()));
+		authorities.add(new SimpleGrantedAuthority(user.getUserType().getCode()));
 		//return Collections.emptyList();
 		return authorities;
 	}
@@ -68,6 +68,10 @@ public class UserDetailsImpl implements UserDetails{
 	
 	public UserType getUserType() {
 		return this.user.getUserType();
+	}
+	
+	public Business getBusiness() {
+		return this.user.getBusiness();
 	}
 
 }

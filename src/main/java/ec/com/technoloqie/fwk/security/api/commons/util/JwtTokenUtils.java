@@ -2,9 +2,14 @@ package ec.com.technoloqie.fwk.security.api.commons.util;
 
 
 import java.security.Key;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +30,14 @@ import io.jsonwebtoken.security.Keys;
 
 @Component
 public class JwtTokenUtils {
+	
+    /** Datos del usuario que viajan en el token. Todo viene de la BD, nunca del cliente. */
+    public record TokenSubject(Integer userId,
+                               Integer businessId,
+                               String username,
+                               String email,
+                               Integer userTypeId,
+                               List<String> roleCodes) {}
 	
 	private static final Logger logger = LoggerFactory.getLogger(JwtTokenUtils.class);
 
@@ -71,6 +84,40 @@ public class JwtTokenUtils {
 				.addClaims(extra).signWith(key()).compact();
 		
 	}
+    
+    public String createToken(TokenSubject u) {
+    	Objects.requireNonNull(u.userId(), "userId");
+        Objects.requireNonNull(u.businessId(), "businessId");
+        Objects.requireNonNull(u.username(), "username");
+        Objects.requireNonNull(u.email(), "email");
+        if (u.roleCodes() == null || u.roleCodes().isEmpty()) {
+            throw new IllegalArgumentException("El usuario no tiene roleCodes (USERTYPE.CODE)");
+        }
+    	
+    	long expirationTime = jwtExpirationDate * 1000;
+		//Date expirationDate = new Date(System.currentTimeMillis() + expirationTime);
+    	Date expirationDate = new Date(System.currentTimeMillis() + expirationTime);
+		Map< String, Object> extra = new HashMap<>();
+		extra.put("uid", u.userId());
+		extra.put("bid", u.businessId());
+		extra.put("username", u.username());
+		extra.put("email", u.email());
+		extra.put("roles", u.roleCodes);
+		
+		String subject = String.valueOf(u.userId());
+		Clock clock = Clock.systemDefaultZone();
+		Instant now = clock.instant();
+		
+		return Jwts.builder()
+				.setSubject(subject)
+				.setId(UUID.randomUUID().toString())  // jti
+				.setIssuedAt(Date.from(now))
+				.setIssuer(AuthWSConstants.JWT_ISSUER)
+				.setAudience(AuthWSConstants.JWT_AUDIENCE)
+				.setExpiration(expirationDate) //.addClaims(extra).signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes())).compact();
+				.addClaims(extra)
+				.signWith(key()).compact();
+    }
     
     public String signRefreshToken(String userId) {
     	//agrego vencimiento de 1h

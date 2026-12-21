@@ -14,7 +14,6 @@ public class UserMapper {
 		User user = new User();
 		user.setEmail(userDto.getEmail());
 		user.setUsername(userDto.getUsername());
-		user.setPass(userDto.getPassword());
 		user.setCreatedBy(userDto.getCreatedBy());
 		return user;
 	}
@@ -23,7 +22,6 @@ public class UserMapper {
 		UserDto userDto = new UserDto();
 		userDto.setUsername(user.getUsername());
 		userDto.setEmail(user.getEmail());
-		userDto.setPassword(user.getPass());
 		userDto.setPerson(PersonMapper.mapToPersonDto(user.getPerson()));
 		userDto.setCreatedBy(user.getCreatedBy());
 		return userDto;

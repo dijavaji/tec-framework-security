@@ -1,5 +1,6 @@
 package ec.com.technoloqie.fwk.security.api.service.impl;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Optional;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ec.com.technoloqie.fwk.security.api.commons.exception.AuthWSException;
 import ec.com.technoloqie.fwk.security.api.commons.exception.FwkSecurityException;
 import ec.com.technoloqie.fwk.security.api.commons.util.JwtTokenUtils;
+import ec.com.technoloqie.fwk.security.api.commons.util.JwtTokenUtils.TokenSubject;
 import ec.com.technoloqie.fwk.security.api.dto.AuthCredential;
 import ec.com.technoloqie.fwk.security.api.dto.JWTAuthResponse;
 import ec.com.technoloqie.fwk.security.api.dto.SignUpDto;
@@ -111,8 +113,9 @@ public class UserServiceImpl implements IUserService{
 		Authentication authentication = this.jwtTokenUtils.getAuthentication(user);
 		SecurityContextHolder.getContext().setAuthentication(authentication);
         
-		String token = this.jwtTokenUtils.createToken(user.getUsername(), loginDto.getEmail(), user.getUserType().getId()); //JwtTokenUtils.generateToken(authentication);
-        //TODO insertar token en redis con vencimiento en segundos
+		//String token = this.jwtTokenUtils.createToken(user.getUsername(), loginDto.getEmail(), user.getUserType().getId()); //JwtTokenUtils.generateToken(authentication);
+		String token = this.jwtTokenUtils.createToken(new TokenSubject(user.getId(), user.getBusiness().getId().intValue(), user.getUsername(), loginDto.getEmail(), user.getUserType().getId(),  Arrays.asList(user.getUserType().getCode()))); 
+		//TODO insertar token en redis con vencimiento en segundos
         String tokenRefresh = jwtTokenUtils.signRefreshToken(user.getUsername());
 
         return new JWTAuthResponse(token, tokenRefresh);

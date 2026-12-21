@@ -12,6 +12,6 @@ public class AuthWSConstants {
 	
 	public static final String JWT_ISSUER = "technoloqie.website";
 	
-	public static final String JWT_AUDIENCE = "urn: technoloqie.website.api.v1";
+	public static final String JWT_AUDIENCE = "urn:technoloqie.website.api.v1";
 
 }

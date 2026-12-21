@@ -73,6 +73,10 @@ public class User implements Serializable{
     //@JoinColumn(name = "PERSONID", nullable=false)
 	private Person person;
 	
+	@ManyToOne
+	@JoinColumn(name = "BUSINESSID", nullable = false)
+	private Business business;
+	
 	@PrePersist 
 	public void prePersist() {
 		createdDate = new Date();
