@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import ec.com.technoloqie.fwk.security.api.commons.util.JwtTokenUtils;
 import ec.com.technoloqie.fwk.security.api.service.impl.CustomUserDetailsServiceImpl;
+import ec.com.technoloqie.fwk.security.api.service.impl.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,7 +26,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter{
 	@Autowired
     private CustomUserDetailsServiceImpl userDetailsService;
 	@Autowired
-	private JwtTokenUtils jwtTokenUtils;
+	private JwtService jwtTokenUtils;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,

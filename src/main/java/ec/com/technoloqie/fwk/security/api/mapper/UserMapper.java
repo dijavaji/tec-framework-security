@@ -23,6 +23,7 @@ public class UserMapper {
 		userDto.setUsername(user.getUsername());
 		userDto.setEmail(user.getEmail());
 		userDto.setPerson(PersonMapper.mapToPersonDto(user.getPerson()));
+		userDto.setBusiness(BusinessMapper.mapToBusinessDto(user.getBusiness()));
 		userDto.setCreatedBy(user.getCreatedBy());
 		return userDto;
 	}

@@ -46,26 +46,6 @@ public class UserRestController {
         return String.format("Now this finally works out. Welcome %s",appName);
     }
 	
-	@GetMapping
-	public ResponseEntity<?> getUserByUsernameOrEmail(@RequestParam(value = "username", required = false) String username,
-			@RequestParam(value = "email", required = false) String email) {
-		Map<String, Object> response = new HashMap<>();
-		
-		try {
-			UserDto userDto = this.userService.getUserByUsernameOrEmail(username, email);
-			response.put("message", "Consulta usuario correctamente");
-			response.put("data", userDto);
-			response.put("success", Boolean.TRUE);
-			return ResponseEntity.ok(response);
-		}catch(Exception e) {
-			//log.error("Error consulta de usuario.",e );
-			response.put("message", "Error consulta de usuario.");
-			response.put("error", e.getMessage() +" : " + e);
-			response.put("success", Boolean.FALSE);
-			return new ResponseEntity<Map<String,Object>>(response, HttpStatus.INTERNAL_SERVER_ERROR);		
-		}
-	}
-	
 	@PutMapping("/{username}")
 	public ResponseEntity<?> updateUser(@RequestBody UserUpdateDto userDto,@Valid @NotNull @PathVariable String username) {
 		Map<String, Object> response = new HashMap<>();

@@ -31,6 +31,11 @@ import lombok.Setter;
 public class Business implements Serializable{
 	
 	private static final long serialVersionUID = 1L;
+	
+	public Business(Long id, String name) {
+		this.id = id;
+		this.name = name;
+	}
     
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
